@@ -98,6 +98,30 @@ public class CheckoutResultDto
     public VisitStatus Status { get; set; }
 }
 
+/// <summary>Касовий звіт за період.</summary>
+public class RevenueSummaryDto
+{
+    public DateTime From { get; set; }
+    public DateTime To { get; set; }
+    public int CompletedVisits { get; set; }
+    public decimal TotalRevenue { get; set; }
+    public decimal AverageCheck { get; set; }
+    public decimal MaxCheck { get; set; }
+    public decimal TotalDiscounts { get; set; }
+    public decimal TotalCashback { get; set; }
+    public int NoShowCount { get; set; }
+    public decimal RetainedDeposits { get; set; }
+    public decimal NoShowRatePercent { get; set; }
+}
+
+public class TopStylistDto
+{
+    public string StylistId { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public decimal Revenue { get; set; }
+    public int CompletedVisits { get; set; }
+}
+
 /// <summary>Результат фіксації неявки клієнта.</summary>
 public class NoShowResultDto
 {

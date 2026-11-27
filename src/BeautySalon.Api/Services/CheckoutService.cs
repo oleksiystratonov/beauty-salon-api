@@ -10,6 +10,12 @@ public interface ICheckoutService
 {
     Task<CheckoutResultDto> CheckoutAsync(string visitId, CheckoutDto dto);
     Task<NoShowResultDto> MarkNoShowAsync(string visitId);
+
+    /// <summary>Касовий звіт за період (LINQ-агрегація закритих візитів).</summary>
+    Task<RevenueSummaryDto> GetRevenueSummaryAsync(DateTime from, DateTime to);
+
+    /// <summary>Майстер з найбільшою виручкою за період.</summary>
+    Task<TopStylistDto> GetTopStylistAsync(DateTime from, DateTime to);
 }
 
 public class CheckoutService(
@@ -105,5 +111,67 @@ public class CheckoutService(
             StylistPenaltyEarnings = stylist.PenaltyEarnings,
             Status = visit.Status
         };
+    }
+
+    public async Task<RevenueSummaryDto> GetRevenueSummaryAsync(DateTime from, DateTime to)
+    {
+        var (start, end) = ValidatePeriod(from, to);
+        var visits = (await appointments.GetAllAsync())
+            .Where(v => v.StartTime >= start && v.StartTime < end)
+            .ToList();
+
+        var completed = visits.Where(v => v.Status == VisitStatus.Completed).ToList();
+        var noShows = visits.Where(v => v.Status == VisitStatus.NoShow).ToList();
+        var closed = completed.Count + noShows.Count;
+
+        return new RevenueSummaryDto
+        {
+            From = start,
+            To = end,
+            CompletedVisits = completed.Count,
+            TotalRevenue = completed.Sum(v => v.TotalAmount),
+            AverageCheck = completed.Count == 0 ? 0 : Math.Round(completed.Average(v => v.TotalAmount), 2),
+            MaxCheck = completed.Count == 0 ? 0 : completed.Max(v => v.TotalAmount),
+            TotalDiscounts = completed.Sum(v => v.DiscountAmount),
+            TotalCashback = completed.Sum(v => v.CashbackPoints),
+            NoShowCount = noShows.Count,
+            RetainedDeposits = noShows.Sum(v => v.DepositAmount),
+            NoShowRatePercent = closed == 0 ? 0 : Math.Round(100m * noShows.Count / closed, 1)
+        };
+    }
+
+    public async Task<TopStylistDto> GetTopStylistAsync(DateTime from, DateTime to)
+    {
+        var (start, end) = ValidatePeriod(from, to);
+        var top = (await appointments.GetAllAsync())
+            .Where(v => v.Status == VisitStatus.Completed && v.StartTime >= start && v.StartTime < end)
+            .GroupBy(v => v.StylistId)
+            .Select(g => new { StylistId = g.Key, Revenue = g.Sum(v => v.TotalAmount), Visits = g.Count() })
+            .OrderByDescending(x => x.Revenue)
+            .ThenByDescending(x => x.Visits)
+            .FirstOrDefault()
+            ?? throw new NotFoundException("За вказаний період немає оплачених візитів");
+
+        var stylist = await stylists.GetByIdAsync(top.StylistId)
+                      ?? throw new NotFoundException($"Майстра з Id '{top.StylistId}' не знайдено");
+
+        return new TopStylistDto
+        {
+            StylistId = top.StylistId,
+            FullName = stylist.FullName,
+            Revenue = top.Revenue,
+            CompletedVisits = top.Visits
+        };
+    }
+
+    private static (DateTime Start, DateTime End) ValidatePeriod(DateTime from, DateTime to)
+    {
+        var start = TimeUtils.ToUtc(from);
+        var end = TimeUtils.ToUtc(to);
+        if (start >= end)
+            throw new BadRequestException("Початок періоду має бути раніше за його завершення");
+        if ((end - start).TotalDays > 366)
+            throw new BadRequestException("Звітний період не може перевищувати 1 рік");
+        return (start, end);
     }
 }

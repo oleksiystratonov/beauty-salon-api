@@ -78,4 +78,16 @@ public class AppointmentsController(
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<NoShowResultDto>> NoShow(string id) =>
         Ok(await checkoutService.MarkNoShowAsync(id));
+
+    /// <summary>Касовий звіт за період (виручка, середній чек, частка No-Show).</summary>
+    [HttpGet("reports/revenue")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<RevenueSummaryDto>> Revenue([FromQuery] DateTime from, [FromQuery] DateTime to) =>
+        Ok(await checkoutService.GetRevenueSummaryAsync(from, to));
+
+    /// <summary>Майстер з найбільшою виручкою за період.</summary>
+    [HttpGet("reports/top-stylist")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<TopStylistDto>> TopStylist([FromQuery] DateTime from, [FromQuery] DateTime to) =>
+        Ok(await checkoutService.GetTopStylistAsync(from, to));
 }
