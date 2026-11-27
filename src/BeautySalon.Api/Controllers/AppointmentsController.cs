@@ -1,6 +1,7 @@
 using BeautySalon.Api.Dtos;
 using BeautySalon.Api.Models;
 using BeautySalon.Api.Services;
+using BeautySalon.Api.Services.Receipts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,7 +15,8 @@ namespace BeautySalon.Api.Controllers;
 public class AppointmentsController(
     IAppointmentService appointmentService,
     IVisitProcessingService visitService,
-    ICheckoutService checkoutService) : ControllerBase
+    ICheckoutService checkoutService,
+    IReceiptService receiptService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAll() =>
@@ -90,4 +92,20 @@ public class AppointmentsController(
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<TopStylistDto>> TopStylist([FromQuery] DateTime from, [FromQuery] DateTime to) =>
         Ok(await checkoutService.GetTopStylistAsync(from, to));
+
+    /// <summary>ЛР8 (Flyweight): чек візиту, рядки якого використовують спільні легковаговики.</summary>
+    [HttpGet("{id}/receipt")]
+    public async Task<ActionResult<ReceiptDto>> Receipt(string id) =>
+        Ok(await receiptService.BuildReceiptAsync(id));
+
+    /// <summary>ЛР8 (Flyweight): чеки всіх оплачених візитів.</summary>
+    [HttpGet("receipts")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<List<ReceiptDto>>> Receipts() =>
+        Ok(await receiptService.BuildAllReceiptsAsync());
+
+    /// <summary>ЛР8 (Flyweight): статистика пулу легковаговиків.</summary>
+    [HttpGet("receipts/flyweight-stats")]
+    [Authorize(Roles = Roles.Admin)]
+    public ActionResult<FlyweightStatsDto> FlyweightStats() => Ok(receiptService.GetStats());
 }
