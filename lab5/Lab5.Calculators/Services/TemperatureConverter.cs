@@ -10,4 +10,9 @@ public class TemperatureConverter
     /// <summary>°C → °F: F = C · 9/5 + 32.</summary>
     public double ToFahrenheit(double celsius) =>
         Math.Round(celsius * FahrenheitScale + FahrenheitOffset, Precision);
+
+    public double ToCelsius(double fahrenheit)
+    {
+        throw new NotImplementedException();
+    }
 }
