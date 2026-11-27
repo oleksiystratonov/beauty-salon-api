@@ -15,5 +15,10 @@ public class TemperatureConverter
     public double ToCelsius(double fahrenheit) =>
         Round((fahrenheit - FahrenheitOffset) / FahrenheitScale);
 
+    public double ToKelvin(double celsius)
+    {
+        throw new NotImplementedException();
+    }
+
     private static double Round(double value) => Math.Round(value, Precision);
 }

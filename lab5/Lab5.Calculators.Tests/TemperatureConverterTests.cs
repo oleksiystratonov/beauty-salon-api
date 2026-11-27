@@ -36,4 +36,34 @@ public class TemperatureConverterTests
         var celsius = _converter.ToCelsius(_converter.ToFahrenheit(25));
         Assert.Equal(25, celsius, precision: 2);
     }
+
+    // Цикл 3: °C → K та абсолютний нуль
+    [Theory]
+    [InlineData(0, 273.15)]
+    [InlineData(-273.15, 0)]
+    [InlineData(100, 373.15)]
+    public void ToKelvin_ValidCelsius_ReturnsKelvin(double celsius, double expected)
+    {
+        Assert.Equal(expected, _converter.ToKelvin(celsius), precision: 2);
+    }
+
+    [Fact]
+    public void ToKelvin_BelowAbsoluteZero_ThrowsArgumentOutOfRange()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => _converter.ToKelvin(-273.16));
+        Assert.Equal("celsius", ex.ParamName);
+    }
+
+    [Fact]
+    public void ToFahrenheit_BelowAbsoluteZero_ThrowsArgumentOutOfRange()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => _converter.ToFahrenheit(-300));
+    }
+
+    [Fact]
+    public void ToCelsius_BelowAbsoluteZeroFahrenheit_ThrowsArgumentOutOfRange()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => _converter.ToCelsius(-459.68));
+        Assert.Equal("fahrenheit", ex.ParamName);
+    }
 }
