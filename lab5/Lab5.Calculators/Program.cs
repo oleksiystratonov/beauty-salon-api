@@ -16,3 +16,10 @@ catch (ArgumentException ex)
 {
     Console.WriteLine($"Помилка: {ex.Message}");
 }
+
+Console.WriteLine();
+Console.WriteLine("=== TemperatureConverter (TDD, сервіс №2) ===");
+var converter = new TemperatureConverter();
+Console.WriteLine($"36.6 °C = {converter.ToFahrenheit(36.6)} °F");
+Console.WriteLine($"451 °F = {converter.ToCelsius(451)} °C");
+Console.WriteLine($"-273.15 °C = {converter.ToKelvin(-273.15)} K");
