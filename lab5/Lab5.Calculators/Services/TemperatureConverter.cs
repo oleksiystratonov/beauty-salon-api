@@ -9,10 +9,11 @@ public class TemperatureConverter
 
     /// <summary>°C → °F: F = C · 9/5 + 32.</summary>
     public double ToFahrenheit(double celsius) =>
-        Math.Round(celsius * FahrenheitScale + FahrenheitOffset, Precision);
+        Round(celsius * FahrenheitScale + FahrenheitOffset);
 
-    public double ToCelsius(double fahrenheit)
-    {
-        return (fahrenheit - 32) * 5 / 9;
-    }
+    /// <summary>°F → °C: C = (F − 32) · 5/9 (обернена формула з тими самими константами).</summary>
+    public double ToCelsius(double fahrenheit) =>
+        Round((fahrenheit - FahrenheitOffset) / FahrenheitScale);
+
+    private static double Round(double value) => Math.Round(value, Precision);
 }
