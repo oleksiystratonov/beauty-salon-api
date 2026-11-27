@@ -2,6 +2,7 @@ using BeautySalon.Api.Common;
 using BeautySalon.Api.Dtos;
 using BeautySalon.Api.Models;
 using BeautySalon.Api.Repositories;
+using BeautySalon.Api.Services.Pricing;
 
 namespace BeautySalon.Api.Services;
 
@@ -22,10 +23,9 @@ public class CheckoutService(
     IAppointmentRepository appointments,
     IClientRepository clients,
     IStylistRepository stylists,
+    IPricingCreatorSelector pricingSelector,
     TimeProvider clock) : ICheckoutService
 {
-    public const decimal VipServicesDiscount = 0.10m;  // 10% на всі послуги
-    public const decimal VipCosmeticsDiscount = 0.05m; // 5% на домашню косметику
     public const decimal CashbackRate = 0.03m;         // кешбек 3% бонусними балами
 
     public async Task<CheckoutResultDto> CheckoutAsync(string visitId, CheckoutDto dto)
@@ -42,11 +42,13 @@ public class CheckoutService(
         var client = await clients.GetByIdAsync(visit.ClientId)
                      ?? throw new NotFoundException($"Клієнта з Id '{visit.ClientId}' не знайдено");
 
-        // Розрахунок чека
-        var servicesTotal = visit.ServicesTotal;
-        var servicesDiscount = client.HasVipCard ? Math.Round(servicesTotal * VipServicesDiscount, 2) : 0m;
-        var cosmeticsDiscount = client.HasVipCard ? Math.Round(dto.HomeCosmeticsAmount * VipCosmeticsDiscount, 2) : 0m;
-        var total = servicesTotal - servicesDiscount + dto.HomeCosmeticsAmount - cosmeticsDiscount;
+        // Розрахунок чека: Factory Method (ЛР7) — творець обирається за типом клієнта,
+        // а конкретну політику ціноутворення створює його фабричний метод
+        var price = pricingSelector.For(client).PriceVisit(visit, dto.HomeCosmeticsAmount);
+        var servicesTotal = price.ServicesTotal;
+        var servicesDiscount = price.ServicesDiscount;
+        var cosmeticsDiscount = price.CosmeticsDiscount;
+        var total = price.Total;
 
         // Фінал = ЗагальнаВартість − Аванс
         var amountToPay = Math.Max(0, total - visit.DepositAmount);
@@ -69,6 +71,7 @@ public class CheckoutService(
         {
             VisitId = visit.Id!,
             IsVipClient = client.HasVipCard,
+            PricingPolicy = price.PolicyName,
             ServicesTotal = servicesTotal,
             ServicesDiscount = servicesDiscount,
             HomeCosmeticsAmount = dto.HomeCosmeticsAmount,

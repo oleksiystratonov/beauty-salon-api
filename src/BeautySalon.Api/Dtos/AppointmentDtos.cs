@@ -86,6 +86,7 @@ public class CheckoutResultDto
 {
     public string VisitId { get; set; } = string.Empty;
     public bool IsVipClient { get; set; }
+    public string PricingPolicy { get; set; } = string.Empty;
     public decimal ServicesTotal { get; set; }
     public decimal ServicesDiscount { get; set; }
     public decimal HomeCosmeticsAmount { get; set; }

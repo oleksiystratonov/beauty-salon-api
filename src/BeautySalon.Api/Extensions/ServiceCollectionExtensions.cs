@@ -4,6 +4,7 @@ using BeautySalon.Api.Mapping;
 using BeautySalon.Api.Repositories;
 using BeautySalon.Api.Services;
 using BeautySalon.Api.Services.Auth;
+using BeautySalon.Api.Services.Pricing;
 using BeautySalon.Api.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
@@ -67,6 +68,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IVisitProcessingService, VisitProcessingService>();
         services.AddScoped<ICheckoutService, CheckoutService>();
+        services.AddSingleton<IPricingCreatorSelector, PricingCreatorSelector>(); // ЛР7: Factory Method
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<ITokenService, TokenService>();

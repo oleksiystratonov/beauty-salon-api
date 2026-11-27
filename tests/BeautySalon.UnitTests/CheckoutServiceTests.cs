@@ -3,6 +3,7 @@ using BeautySalon.Api.Dtos;
 using BeautySalon.Api.Models;
 using BeautySalon.Api.Repositories;
 using BeautySalon.Api.Services;
+using BeautySalon.Api.Services.Pricing;
 using Moq;
 
 namespace BeautySalon.UnitTests;
@@ -21,7 +22,8 @@ public class CheckoutServiceTests
 
     public CheckoutServiceTests()
     {
-        _service = new CheckoutService(_appointments.Object, _clients.Object, _stylists.Object, _clock);
+        _service = new CheckoutService(_appointments.Object, _clients.Object, _stylists.Object,
+            new PricingCreatorSelector(), _clock);
     }
 
     // ---------- CheckoutAsync ----------
@@ -46,6 +48,7 @@ public class CheckoutServiceTests
         Assert.Equal(2475m, result.AmountToPay);
         Assert.Equal(88.65m, result.CashbackPoints);
         Assert.Equal(98.65m, result.ClientBonusBalance);
+        Assert.Equal("VIP Client", result.PricingPolicy);
         Assert.Equal(VisitStatus.Completed, visit.Status);
         _appointments.Verify(r => r.UpdateAsync(It.Is<AppointmentVisit>(v => v.Status == VisitStatus.Completed)), Times.Once);
         _clients.Verify(r => r.UpdateAsync(It.Is<Client>(c => c.BonusPoints == 98.65m)), Times.Once);
