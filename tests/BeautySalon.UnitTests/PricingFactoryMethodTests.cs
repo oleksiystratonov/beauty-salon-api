@@ -27,7 +27,7 @@ public class PricingFactoryMethodTests
         Assert.Equal("VIP Client", result.PolicyName);
         Assert.Equal(265m, result.ServicesDiscount);
         Assert.Equal(30m, result.CosmeticsDiscount);
-        Assert.Equal(3000m, result.Total); // ЛР6: навмисна помилка для перевірки CI
+        Assert.Equal(2955m, result.Total);
     }
 
     [Fact]
