@@ -1,0 +1,39 @@
+name: Deploy to Railway
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore BeautySalon.sln
+
+      - name: Build
+        run: dotnet build BeautySalon.sln --configuration Release --no-restore
+
+      # Інтеграційні тести Mongo2Go не запускаються на стандартних Ubuntu-раннерах GitHub Actions,
+      # тому в CI виконуються лише unit-тести (за рекомендацією методички).
+      - name: Run tests
+        run: >
+          dotnet test BeautySalon.sln --configuration Release --no-build --verbosity normal
+          --filter "FullyQualifiedName!~BeautySalon.IntegrationTests"
+
+      - name: Install Railway CLI
+        run: npm i -g @railway/cli
+
+      - name: Deploy to Railway
+        run: railway up --service ${{ secrets.RAILWAY_SERVICE_ID }} --ci
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

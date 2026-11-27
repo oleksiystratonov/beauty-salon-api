@@ -7,6 +7,13 @@ using FluentValidation.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 0. Railway (ЛР6): платформа передає порт через змінну середовища PORT
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(int.Parse(port)));
+}
+
 // 1. Контролери + Enum у JSON як рядки
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -33,11 +40,11 @@ using (var scope = app.Services.CreateScope())
 // 5. Конвеєр обробки запитів
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Swagger доступний і в Production (ЛР6, перевірка розгорнутого API)
+app.UseSwagger();
+app.UseSwaggerUI();
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy", time = DateTime.UtcNow })).ExcludeFromDescription();
 
 app.UseAuthentication();
 app.UseAuthorization();

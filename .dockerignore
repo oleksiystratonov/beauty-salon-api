@@ -1,0 +1,8 @@
+**/bin
+**/obj
+**/.vs
+.git
+tests
+lab5
+lab7
+lab8
