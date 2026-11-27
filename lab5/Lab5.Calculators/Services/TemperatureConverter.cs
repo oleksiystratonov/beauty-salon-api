@@ -5,6 +5,6 @@ public class TemperatureConverter
 {
     public double ToFahrenheit(double celsius)
     {
-        throw new NotImplementedException();
+        return celsius * 9 / 5 + 32;
     }
 }
